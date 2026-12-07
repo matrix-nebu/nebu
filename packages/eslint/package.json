@@ -2,7 +2,22 @@
 	"name": "@matrix-nebu/eslint",
 	"version": "0.1.0",
 	"description": "ESLint configuration for the next-generation Matrix SDK",
+	"type": "module",
+	"private": true,
+	"files": [
+		"dist"
+	],
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"types": "./dist/index.d.ts"
+		}
+	},
 	"scripts": {
+		"build": "tsc -b",
+		"prepack": "pnpm --workspace-root build",
 		"lint": "eslint src"
 	},
 	"keywords": [
@@ -10,13 +25,6 @@
 		"eslint"
 	],
 	"license": "MIT",
-	"type": "module",
-	"exports": {
-		".": {
-			"import": "./dist/index.js",
-			"types": "./dist/index.d.ts"
-		}
-	},
 	"peerDependencies": {
 		"eslint": "^10.12.0",
 		"prettier": "^3.9.9"

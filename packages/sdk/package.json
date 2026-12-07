@@ -2,7 +2,21 @@
 	"name": "@matrix-nebu/sdk",
 	"version": "0.1.0",
 	"description": "A next-generation TypeScript SDK for the Matrix Client-Server API",
+	"type": "module",
+	"files": [
+		"dist"
+	],
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"types": "./dist/index.d.ts"
+		}
+	},
 	"scripts": {
+		"build": "tsc -b",
+		"prepack": "pnpm --workspace-root build",
 		"lint": "eslint src"
 	},
 	"keywords": [
@@ -11,13 +25,6 @@
 		"typescript"
 	],
 	"license": "MIT",
-	"type": "module",
-	"exports": {
-		".": {
-			"import": "./dist/index.js",
-			"types": "./dist/index.d.ts"
-		}
-	},
 	"dependencies": {
 		"@matrix-nebu/api": "workspace:^"
 	}

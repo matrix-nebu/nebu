@@ -2,15 +2,23 @@
 	"name": "@matrix-nebu/tests",
 	"version": "0.1.0",
 	"description": "Internal testing utilities for Nebu",
-	"scripts": {
-		"lint": "eslint src"
-	},
 	"type": "module",
+	"private": true,
+	"files": [
+		"dist"
+	],
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
 	"exports": {
 		".": {
 			"import": "./dist/index.js",
 			"types": "./dist/index.d.ts"
 		}
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"prepack": "pnpm --workspace-root build",
+		"lint": "eslint src"
 	},
 	"devDependencies": {
 		"undici": "^8.12.1",
