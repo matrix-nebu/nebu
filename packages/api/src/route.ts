@@ -53,15 +53,15 @@ export class Route<
 	Response = never,
 > {
 	/** The type of path parameters for the route. */
-	declare public readonly Path: PathParameters<E>;
+	declare readonly Path: PathParameters<E>;
 	/** The type of query parameters for the route. */
-	declare public readonly Query: Query;
+	declare readonly Query: Query;
 	/** The type of the request body for the route. */
-	declare public readonly Body: Body;
+	declare readonly Body: Body;
 	/** The type of the response for the route. */
-	declare public readonly Response: Response;
+	declare readonly Response: Response;
 	/** The type of all inputs to request this route. */
-	declare public readonly Inputs: RouteInputs<E, Query, Body>;
+	declare readonly Inputs: RouteInputs<E, Query, Body>;
 
 	/**
 	 * Constructs a new Route instance.

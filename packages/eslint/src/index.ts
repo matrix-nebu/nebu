@@ -24,8 +24,24 @@ export default defineConfig([
 				projectService: false,
 			},
 		},
+		rules: {
+			"no-restricted-syntax": [
+				"error",
+				{
+					selector: ':matches(PropertyDefinition, MethodDefinition)[accessibility="private"]',
+					message: "Use #private instead",
+				},
+				{
+					selector: ':matches(PropertyDefinition, MethodDefinition)[accessibility="public"]',
+					message: "Avoid using the public modifier, as it is the default",
+				},
+				{
+					selector: ':matches(PropertyDefinition, MethodDefinition)[accessibility="restricted"]',
+					message: "Avoid using the restricted modifier",
+				},
+			],
+		},
 	},
-
 	{
 		files: ["**/*.{js,mjs,cjs}", "*.config.{ts,mts,mjs}", "typedoc/**"],
 		extends: [tseslint.configs.disableTypeChecked],

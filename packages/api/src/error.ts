@@ -110,11 +110,11 @@ export interface BaseMatrixErrorResponse {
 /** An error returned by the Matrix API. */
 export class MatrixError extends Error {
 	/** The Matrix API error response that caused this error. */
-	public readonly response: AnyMatrixErrorResponse;
+	readonly response: AnyMatrixErrorResponse;
 	/** A human-readable error message. */
-	public readonly error: string;
+	readonly error: string;
 	/** A unique string identifying the error. */
-	public readonly errcode: ErrorCode;
+	readonly errcode: ErrorCode;
 
 	constructor(response: AnyMatrixErrorResponse) {
 		super(response.error);

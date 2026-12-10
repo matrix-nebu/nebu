@@ -27,19 +27,19 @@ export class REST {
 	/**
 	 * The base URL to send requests to. For example, `https://matrix-client.matrix.org`.
 	 */
-	public readonly baseUrl: string;
+	readonly baseUrl: string;
 
 	/**
 	 * The Matrix access token to use for requests.
 	 * If unset, requests will be made without authentication.
 	 */
-	private accessToken?: string;
+	#accessToken?: string;
 
 	/** The fetch function to use for requests. */
-	private readonly fetch: typeof globalThis.fetch;
+	readonly #fetch: typeof globalThis.fetch;
 
 	/** The default timeout, in milliseconds, for requests. */
-	private readonly timeout?: number;
+	readonly #timeout?: number;
 
 	/**
 	 * Creates a new REST executor.
@@ -57,13 +57,13 @@ export class REST {
 	constructor(baseUrl: string, options: RESTOptions = {}) {
 		// remove a trailing slash from the base URL if present, to avoid double slashes in requests
 		this.baseUrl = baseUrl.replace(/\/$/, "");
-		this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
-		this.timeout = options.timeout;
+		this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+		this.#timeout = options.timeout;
 	}
 
 	/** Sets the access token for subsequent requests. */
 	setAccessToken(accessToken: string) {
-		this.accessToken = accessToken;
+		this.#accessToken = accessToken;
 	}
 
 	/**
@@ -73,7 +73,7 @@ export class REST {
 	 * @throws If the request fails or the response is not valid JSON.
 	 */
 	async execute(request: EndpointRequest, options: RequestOptions = {}): Promise<unknown> {
-		const timeout = options.timeout ?? this.timeout;
+		const timeout = options.timeout ?? this.#timeout;
 		const timeoutSignal = timeout ? AbortSignal.timeout(timeout) : undefined;
 		const signal = options.signal
 			? timeoutSignal
@@ -95,9 +95,9 @@ export class REST {
 			requestOptions.body = JSON.stringify(request.body);
 		}
 
-		if (this.accessToken) headers.set("Authorization", `Bearer ${this.accessToken}`);
+		if (this.#accessToken) headers.set("Authorization", `Bearer ${this.#accessToken}`);
 
-		const response = await this.fetch(url, requestOptions);
+		const response = await this.#fetch(url, requestOptions);
 
 		let json: unknown;
 		try {
