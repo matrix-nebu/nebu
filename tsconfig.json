@@ -8,6 +8,9 @@
 			"path": "./packages/api"
 		},
 		{
+			"path": "./packages/util"
+		},
+		{
 			"path": "./packages/eslint"
 		},
 		{
