@@ -1,5 +1,7 @@
 import type { Values } from "../types.js";
 export * from "./logger.js";
+export * from "./console.js";
+export * from "./pretty-console.js";
 
 /**
  * All log levels supported by Nebu's logging system.
