@@ -21,7 +21,7 @@ export interface LoggerOptions {
 /**
  * A parent logger name and context, used to model the hierarchy of loggers.
  */
-interface Scope {
+export interface Scope {
 	name: string;
 	context: Dictionary<unknown>;
 }
@@ -34,7 +34,8 @@ export abstract class Logger {
 
 	constructor(options: LoggerOptions = {}) {
 		this.options = {
-			level: options.level ?? "info",
+			...options,
+			level: options.level ?? LogLevel.Info,
 			name: options.name ?? "nebu",
 			context: options.context ?? {},
 			parent: options.parent,
