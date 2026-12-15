@@ -1,5 +1,4 @@
-import { Logger } from "./logger.js";
-import { LogLevel } from "./levels.js";
+import { Logger, LogLevel } from "./logger.js";
 import { ConsoleLogger } from "./console.js";
 import type { Dictionary } from "../types.js";
 import { styleText, type InspectColor } from "node:util";
@@ -51,11 +50,24 @@ export class PrettyConsoleLogger extends Logger {
 		const logMethod = ConsoleLogger.methodFor(level);
 
 		const mergedContext = this.mergeContexts(context);
-
 		const path = this.loggerPath().join(":");
 
-		const levelColor = PrettyConsoleLogger.colorFor(level);
-		const levelName = PrettyConsoleLogger.nameFor(level);
+		const colors: Record<LogLevel, InspectColor> = {
+			[LogLevel.Error]: "red",
+			[LogLevel.Warn]: "yellow",
+			[LogLevel.Info]: "blue",
+			[LogLevel.Debug]: "green",
+			[LogLevel.Trace]: "white",
+		};
+		const names: Record<LogLevel, string> = {
+			[LogLevel.Error]: "ERROR",
+			[LogLevel.Warn]: "WARN ",
+			[LogLevel.Info]: "INFO ",
+			[LogLevel.Debug]: "DEBUG",
+			[LogLevel.Trace]: "TRACE",
+		};
+		const levelColor = colors[level];
+		const levelName = names[level];
 
 		const ts = formatter.format(new Date());
 

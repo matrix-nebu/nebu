@@ -1,12 +1,34 @@
-import type { Dictionary } from "../types.js";
-import { LogLevel } from "./levels.js";
+import type { Dictionary, Values } from "../types.js";
+
+/**
+ * All log levels supported by Nebu's logging system.
+ */
+export const LogLevel = {
+	Trace: "trace",
+	Debug: "debug",
+	Info: "info",
+	Warn: "warn",
+	Error: "error",
+} as const;
+export type LogLevel = Values<typeof LogLevel>;
+
+/**
+ * The numerical priority of each log level. Lower numeric values are less severe.
+ */
+const LogLevelPriorities: Record<LogLevel, number> = {
+	[LogLevel.Trace]: 0,
+	[LogLevel.Debug]: 1,
+	[LogLevel.Info]: 2,
+	[LogLevel.Warn]: 3,
+	[LogLevel.Error]: 4,
+};
 
 /**
  * Inputs when constructing a {@link Logger} instance.
  */
 export interface LoggerOptions {
 	/** The minimum level to log at. */
-	level?: LogLevel;
+	minLevel?: LogLevel;
 
 	/** The name of the logger. */
 	name?: string;
@@ -35,7 +57,7 @@ export abstract class Logger {
 	constructor(options: LoggerOptions = {}) {
 		this.options = {
 			...options,
-			level: options.level ?? LogLevel.Info,
+			minLevel: options.minLevel ?? LogLevel.Info,
 			name: options.name ?? "nebu",
 			context: options.context ?? {},
 			parent: options.parent,
@@ -87,28 +109,32 @@ export abstract class Logger {
 	}
 
 	/**
-	 * Get the merged context from all parent loggers.
+	 * Get the merged context from this logger and all parent loggers.
+	 * More specific contexts take precedence over parent contexts.
+	 *
 	 * @returns A dictionary of merged context.
 	 */
-	#parentContexts(): Dictionary<unknown> {
+	protected parentContexts(): Dictionary<unknown> {
 		// merge all contexts in the stack, with the most specific taking precedence
 		return this.parentScopes().reduce((acc, scope) => ({ ...acc, ...scope.context }), {});
 	}
 
 	/**
-	 * Merge the provided context with the parent contexts.
-	 * @param context The context for one specific log entry.
+	 * Merge the inherited logger context with the provided context for a specific log entry.
+	 * The provided context takes precedence over the inherited context.
+	 *
+	 * @param context The context for one specific log entry. This SHOULD be JSON-serializable.
 	 * @returns A dictionary of merged context.
 	 */
 	protected mergeContexts(context?: Dictionary<unknown>): Dictionary<unknown> {
 		return {
-			...this.#parentContexts(),
+			...this.parentContexts(),
 			...context,
 		};
 	}
 
 	/**
-	 * Get the logger path as an array of names from the root logger to this logger.
+	 * Get the names of this logger and all of its parents, starting from the root.
 	 * @returns An array of logger names.
 	 * @example
 	 * ```ts
@@ -129,15 +155,7 @@ export abstract class Logger {
 	 * @returns `true` if the logger should log at the specified level; otherwise, `false`.
 	 */
 	#shouldLog(level: LogLevel): boolean {
-		const priorities: Record<LogLevel, number> = {
-			[LogLevel.Trace]: 0,
-			[LogLevel.Debug]: 1,
-			[LogLevel.Info]: 2,
-			[LogLevel.Warn]: 3,
-			[LogLevel.Error]: 4,
-		};
-
-		return priorities[level] >= priorities[this.options.level];
+		return LogLevelPriorities[level] >= LogLevelPriorities[this.options.minLevel];
 	}
 
 	/** Check if the logger should log a message at the specified level, and if so, execute it. */
@@ -149,7 +167,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `trace` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach.
+	 * @param context Any additional structured context to attach. This data SHOULD be
+	 * JSON-serializable.
 	 */
 	trace(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Trace, message, context);
@@ -158,7 +177,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `debug` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach.
+	 * @param context Any additional structured context to attach. This data SHOULD be
+	 * JSON-serializable.
 	 */
 	debug(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Debug, message, context);
@@ -167,7 +187,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `info` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach.
+	 * @param context Any additional structured context to attach. This data SHOULD be
+	 * JSON-serializable.
 	 */
 	info(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Info, message, context);
@@ -176,7 +197,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `warn` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach.
+	 * @param context Any additional structured context to attach. This data SHOULD be
+	 * JSON-serializable.
 	 */
 	warn(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Warn, message, context);
@@ -185,7 +207,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `error` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach.
+	 * @param context Any additional structured context to attach. This data SHOULD be
+	 * JSON-serializable.
 	 */
 	error(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Error, message, context);

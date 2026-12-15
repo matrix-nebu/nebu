@@ -1,5 +1,4 @@
-import { LogLevel } from "./levels.js";
-import { Logger, type LoggerOptions, type Scope } from "./logger.js";
+import { Logger, LogLevel, type LoggerOptions, type Scope } from "./logger.js";
 import type { Dictionary } from "../types.js";
 
 export interface JSONLoggerPayload {

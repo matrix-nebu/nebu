@@ -1,4 +1,4 @@
-import { LogLevel } from "./levels.js";
+import { LogLevel } from "./logger.js";
 import { JSONLogger } from "./json.js";
 import { describe, test, expect, vi } from "vitest";
 

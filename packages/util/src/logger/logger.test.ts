@@ -1,6 +1,5 @@
 import { Dictionary } from "../types.js";
-import { LogLevel } from "./levels.js";
-import { Scope, Logger } from "./logger.js";
+import { Scope, Logger, LogLevel } from "./logger.js";
 import { describe, test, expect } from "vitest";
 
 /**
@@ -29,7 +28,7 @@ class TestLogger extends Logger {
 
 describe("Logger", () => {
 	test("properly forwards logs of all levels", () => {
-		const logger = new TestLogger({ level: LogLevel.Trace });
+		const logger = new TestLogger({ minLevel: LogLevel.Trace });
 		logger.trace("trace message", { trace: true });
 		logger.debug("debug message", { debug: true });
 		logger.info("info message", { info: true });
@@ -46,7 +45,7 @@ describe("Logger", () => {
 	});
 
 	test("does not log messages below the configured level", () => {
-		const logger = new TestLogger({ level: LogLevel.Warn });
+		const logger = new TestLogger({ minLevel: LogLevel.Warn });
 		logger.trace("trace message");
 		logger.debug("debug message");
 		logger.info("info message");
@@ -61,7 +60,7 @@ describe("Logger", () => {
 
 	describe("children", () => {
 		test("can create child loggers which reference itself", () => {
-			const parentLogger = new TestLogger({ level: LogLevel.Debug, name: "parent" });
+			const parentLogger = new TestLogger({ minLevel: LogLevel.Debug, name: "parent" });
 			const childLogger = parentLogger.child("child", { childContext: true });
 
 			expect(childLogger.options.parent).toBe(parentLogger);

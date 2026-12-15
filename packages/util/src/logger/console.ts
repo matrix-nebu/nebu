@@ -1,5 +1,4 @@
-import { LogLevel } from "./levels.js";
-import { Logger } from "./logger.js";
+import { Logger, LogLevel } from "./logger.js";
 import type { Dictionary } from "../types.js";
 
 /**
@@ -10,25 +9,20 @@ import type { Dictionary } from "../types.js";
  */
 export class ConsoleLogger extends Logger {
 	static methodFor(level: LogLevel): (...args: unknown[]) => void {
-		switch (level) {
-			case LogLevel.Error:
-				return console.error.bind(console);
-			case LogLevel.Warn:
-				return console.warn.bind(console);
-			case LogLevel.Info:
-				return console.info.bind(console);
-			case LogLevel.Debug:
-				return console.debug.bind(console);
-			default:
-				return console.log.bind(console);
-		}
+		const funcs: Record<LogLevel, (...args: unknown[]) => void> = {
+			[LogLevel.Error]: console.error.bind(console),
+			[LogLevel.Warn]: console.warn.bind(console),
+			[LogLevel.Info]: console.info.bind(console),
+			[LogLevel.Debug]: console.debug.bind(console),
+			[LogLevel.Trace]: console.log.bind(console),
+		};
+		return funcs[level];
 	}
 
 	log(level: LogLevel, message: string, context?: Dictionary<unknown>): void {
 		const logMethod = ConsoleLogger.methodFor(level);
 
 		const mergedContext = this.mergeContexts(context);
-
 		const path = this.loggerPath().join(":");
 
 		logMethod(path, message, mergedContext);
