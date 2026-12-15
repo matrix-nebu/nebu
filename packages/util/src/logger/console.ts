@@ -22,7 +22,7 @@ export class ConsoleLogger extends Logger {
 	log(level: LogLevel, message: string, context?: Dictionary<unknown>): void {
 		const logMethod = ConsoleLogger.methodFor(level);
 
-		const mergedContext = this.mergeContexts(context);
+		const mergedContext = { ...this.parentContexts(), ...context };
 		const path = this.loggerPath().join(":");
 
 		logMethod(path, message, mergedContext);

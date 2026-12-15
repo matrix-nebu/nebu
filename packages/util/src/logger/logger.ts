@@ -120,20 +120,6 @@ export abstract class Logger {
 	}
 
 	/**
-	 * Merge the inherited logger context with the provided context for a specific log entry.
-	 * The provided context takes precedence over the inherited context.
-	 *
-	 * @param context The context for one specific log entry. This SHOULD be JSON-serializable.
-	 * @returns A dictionary of merged context.
-	 */
-	protected mergeContexts(context?: Dictionary<unknown>): Dictionary<unknown> {
-		return {
-			...this.parentContexts(),
-			...context,
-		};
-	}
-
-	/**
 	 * Get the names of this logger and all of its parents, starting from the root.
 	 * @returns An array of logger names.
 	 * @example

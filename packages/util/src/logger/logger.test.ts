@@ -17,8 +17,8 @@ class TestLogger extends Logger {
 		return super.parentScopes();
 	}
 
-	mergeContexts(context?: Dictionary<unknown>): Dictionary<unknown> {
-		return super.mergeContexts(context);
+	parentContexts(): Dictionary<unknown> {
+		return super.parentContexts();
 	}
 
 	loggerPath(): string[] {
@@ -103,11 +103,10 @@ describe("Logger", () => {
 			const b = a.child("b", { b: 2 });
 			const c = b.child("c", { c: 3 });
 
-			expect(c.mergeContexts({ d: 4 })).toEqual({
+			expect(c.parentContexts()).toEqual({
 				a: 1,
 				b: 2,
 				c: 3,
-				d: 4,
 			});
 		});
 
@@ -115,9 +114,9 @@ describe("Logger", () => {
 			const parent = new TestLogger({ name: "parent", context: { key: "parent" } });
 			const child = parent.child("child", { key: "child", key2: "child" });
 
-			expect(child.mergeContexts({ key2: "override" })).toEqual({
+			expect(child.parentContexts()).toEqual({
 				key: "child",
-				key2: "override",
+				key2: "child",
 			});
 		});
 	});

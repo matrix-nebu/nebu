@@ -16,40 +16,10 @@ const formatter = new Intl.DateTimeFormat("en-US", {
  * log output and make it more readable.
  */
 export class PrettyConsoleLogger extends Logger {
-	static colorFor(level: LogLevel): InspectColor {
-		switch (level) {
-			case LogLevel.Error:
-				return "red";
-			case LogLevel.Warn:
-				return "yellow";
-			case LogLevel.Info:
-				return "blue";
-			case LogLevel.Debug:
-				return "green";
-			default:
-				return "white";
-		}
-	}
-
-	static nameFor(level: LogLevel): string {
-		switch (level) {
-			case LogLevel.Error:
-				return "ERROR";
-			case LogLevel.Warn:
-				return "WARN ";
-			case LogLevel.Info:
-				return "INFO ";
-			case LogLevel.Debug:
-				return "DEBUG";
-			default:
-				return "LOG  ";
-		}
-	}
-
 	log(level: LogLevel, message: string, context?: Dictionary<unknown>): void {
 		const logMethod = ConsoleLogger.methodFor(level);
 
-		const mergedContext = this.mergeContexts(context);
+		const mergedContext = { ...this.parentContexts(), ...context };
 		const path = this.loggerPath().join(":");
 
 		const colors: Record<LogLevel, InspectColor> = {
