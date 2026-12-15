@@ -1,4 +1,5 @@
-import { Logger, LogLevel } from "./index.js";
+import { Logger } from "./logger.js";
+import { LogLevel } from "./levels.js";
 import { ConsoleLogger } from "./console.js";
 import type { Dictionary } from "../types.js";
 import { styleText, type InspectColor } from "node:util";

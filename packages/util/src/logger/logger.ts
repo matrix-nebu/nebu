@@ -1,5 +1,5 @@
 import type { Dictionary } from "../types.js";
-import { LogLevel } from "./index.js";
+import { LogLevel } from "./levels.js";
 
 /**
  * Inputs when constructing a {@link Logger} instance.

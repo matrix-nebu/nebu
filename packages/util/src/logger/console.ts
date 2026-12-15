@@ -1,4 +1,5 @@
-import { Logger, LogLevel } from "./index.js";
+import { LogLevel } from "./levels.js";
+import { Logger } from "./logger.js";
 import type { Dictionary } from "../types.js";
 
 /**
