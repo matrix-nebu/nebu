@@ -1,3 +1,4 @@
+import { Logger, NullLogger } from "@matrix-nebu/util";
 import { type EndpointRequest, type Route, type RouteInputs } from "../route.js";
 import { isMatrixErrorResponse, MatrixError } from "../error.js";
 
@@ -8,6 +9,9 @@ export interface RESTOptions {
 
 	/** The default timeout for requests. */
 	timeout?: number;
+
+	/** The logger to use for logging messages. */
+	logger?: Logger;
 }
 
 /** Options configurable when calling {@link REST.execute}. */
@@ -24,6 +28,11 @@ export interface RequestOptions {
  */
 // TODO: This class needs to handle rate limiting, retries, etc.
 export class REST {
+	/** The logger to use for logging messages. */
+	#log: Logger;
+
+	#lastReqId = 0;
+
 	/**
 	 * The base URL to send requests to. For example, `https://matrix-client.matrix.org`.
 	 */
@@ -59,6 +68,7 @@ export class REST {
 		this.baseUrl = baseUrl.replace(/\/$/, "");
 		this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
 		this.#timeout = options.timeout;
+		this.#log = (options.logger ?? NullLogger.instance).child("rest");
 	}
 
 	/** Sets the access token for subsequent requests. */
@@ -97,6 +107,11 @@ export class REST {
 
 		if (this.#accessToken) headers.set("Authorization", `Bearer ${this.#accessToken}`);
 
+		const log = this.#log.child("request", { id: this.#lastReqId++ });
+		log.debug(`--> ${request.method} ${url}`);
+		log.trace("request configuration", { timeout, auth: !!this.#accessToken });
+
+		const start = performance.now();
 		const response = await this.#fetch(url, requestOptions);
 
 		let json: unknown;
@@ -104,19 +119,39 @@ export class REST {
 			json = await response.json();
 		} catch {
 			if (!response.ok) {
+				log.error(`<-- Request failed`, {
+					status: response.status,
+					statusText: response.statusText,
+				});
 				throw new Error(`HTTP error ${response.status.toString()}: ${response.statusText}`);
 			} else {
+				log.error(`<-- Server returned invalid JSON`, {
+					status: response.status,
+					statusText: response.statusText,
+				});
 				throw new Error(
 					`Failed to parse JSON response: ${response.status.toString()}: ${response.statusText}`,
 				);
 			}
 		}
 
+		const duration = performance.now() - start;
+
 		if (!response.ok && isMatrixErrorResponse(json)) {
-			throw new MatrixError(json);
+			const err = new MatrixError(json);
+			log.error(`<-- Request failed`, { errcode: err.errcode, error: err.error });
+			throw err;
 		} else if (!response.ok) {
+			log.error(`<-- Request failed`, {
+				status: response.status,
+				statusText: response.statusText,
+			});
 			throw new Error(`HTTP error ${response.status.toString()}: ${response.statusText}`);
 		}
+
+		log.debug(
+			`<-- got ${response.status.toString()} ${response.statusText} in ${duration.toFixed(2)}ms`,
+		);
 
 		return json;
 	}

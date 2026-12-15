@@ -196,6 +196,9 @@ importers:
       '@matrix-nebu/tests':
         specifier: workspace:^
         version: link:../tests
+      '@matrix-nebu/util':
+        specifier: workspace:^
+        version: link:../util
 
   packages/eslint:
     dependencies:
