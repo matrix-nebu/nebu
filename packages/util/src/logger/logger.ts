@@ -71,6 +71,9 @@ export interface LogData {
  */
 export abstract class Logger {
 	readonly options: Required<Omit<LoggerOptions, "parent">> & Pick<LoggerOptions, "parent">;
+	#scopes?: Scope[] | undefined;
+	#path?: string[] | undefined;
+	#context?: Dictionary<unknown> | undefined;
 
 	constructor(options: LoggerOptions = {}) {
 		this.options = {
@@ -113,17 +116,10 @@ export abstract class Logger {
 	 * @returns An array of parent {@link Scope}s.
 	 */
 	protected parentScopes(): Scope[] {
-		const scopes: Scope[] = [];
-
-		// eslint-disable-next-line @typescript-eslint/no-this-alias
-		let current: Logger | undefined = this;
-		while (current) {
-			if (current.options.name) {
-				scopes.unshift({ name: current.options.name, context: current.options.context });
-			}
-			current = current.options.parent;
-		}
-		return scopes;
+		return (this.#scopes ??= [
+			...(this.options.parent?.parentScopes() ?? []),
+			{ name: this.options.name, context: this.options.context },
+		]);
 	}
 
 	/**
@@ -133,8 +129,10 @@ export abstract class Logger {
 	 * @returns A dictionary of merged context.
 	 */
 	protected parentContexts(): Dictionary<unknown> {
-		// merge all contexts in the stack, with the most specific taking precedence
-		return this.parentScopes().reduce((acc, scope) => ({ ...acc, ...scope.context }), {});
+		return (this.#context ??= Object.assign(
+			{},
+			...this.parentScopes().map((scope) => scope.context),
+		) as Dictionary<unknown>);
 	}
 
 	/**
@@ -150,7 +148,7 @@ export abstract class Logger {
 	 * ```
 	 */
 	protected loggerPath(): string[] {
-		return this.parentScopes().map((scope) => scope.name);
+		return (this.#path ??= this.parentScopes().map((scope) => scope.name));
 	}
 
 	/**
