@@ -1,6 +1,16 @@
 import { Logger, LogLevel, type LogData } from "./logger.js";
 import { ConsoleLogger } from "./console.js";
 import { styleText, type InspectColor } from "node:util";
+import { inspect } from "node:util";
+
+function formatValue(value: unknown): string {
+	return inspect(value, {
+		colors: false,
+		compact: true,
+		breakLength: Infinity,
+		depth: 4,
+	});
+}
 
 const formatter = new Intl.DateTimeFormat("en-US", {
 	hour: "2-digit",
@@ -33,12 +43,16 @@ export class PrettyConsoleLogger extends Logger {
 		const levelColor = colors[level];
 		const levelName = names[level];
 
+		const fields = Object.entries(context).map(
+			([key, value]) => styleText(["cyan"], key + "=") + styleText(["white"], formatValue(value)),
+		);
+
 		ConsoleLogger.methodFor(level)(
 			styleText(["gray"], formatter.format(timestamp)),
 			styleText([levelColor], levelName),
 			styleText(["cyan"], `[${path.join(":")}]`),
 			styleText(["white"], message),
-			...(Object.keys(context).length > 0 ? [context] : []),
+			...fields.map((field) => styleText(["gray"], field)),
 		);
 	}
 }
