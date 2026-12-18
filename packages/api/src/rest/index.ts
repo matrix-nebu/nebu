@@ -108,8 +108,8 @@ export class REST {
 		if (this.#accessToken) headers.set("Authorization", `Bearer ${this.#accessToken}`);
 
 		const log = this.#log.child("request", { id: this.#lastReqId++ });
-		log.debug(`--> ${request.method} ${url}`);
-		log.trace("request configuration", { timeout, auth: !!this.#accessToken });
+		log.debug("Request", { method: request.method, url });
+		log.trace("Request configuration", { timeout, auth: !!this.#accessToken });
 
 		const start = performance.now();
 		const response = await this.#fetch(url, requestOptions);
@@ -119,13 +119,13 @@ export class REST {
 			json = await response.json();
 		} catch {
 			if (!response.ok) {
-				log.error(`<-- Request failed`, {
+				log.error(`Request failed`, {
 					status: response.status,
 					statusText: response.statusText,
 				});
 				throw new Error(`HTTP error ${response.status.toString()}: ${response.statusText}`);
 			} else {
-				log.error(`<-- Server returned invalid JSON`, {
+				log.error(`Server returned invalid JSON`, {
 					status: response.status,
 					statusText: response.statusText,
 				});
@@ -139,19 +139,21 @@ export class REST {
 
 		if (!response.ok && isMatrixErrorResponse(json)) {
 			const err = new MatrixError(json);
-			log.error(`<-- Request failed`, { errcode: err.errcode, error: err.error });
+			log.error(`Request failed`, { errcode: err.errcode, error: err.error });
 			throw err;
 		} else if (!response.ok) {
-			log.error(`<-- Request failed`, {
+			log.error(`Request failed`, {
 				status: response.status,
 				statusText: response.statusText,
 			});
 			throw new Error(`HTTP error ${response.status.toString()}: ${response.statusText}`);
 		}
 
-		log.debug(
-			`<-- got ${response.status.toString()} ${response.statusText} in ${duration.toFixed(2)}ms`,
-		);
+		log.debug("Response", {
+			status: response.status,
+			statusText: response.statusText,
+			duration: duration.toFixed(2),
+		});
 
 		return json;
 	}
