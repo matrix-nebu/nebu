@@ -153,8 +153,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `trace` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach. This data SHOULD be
-	 * JSON-serializable.
+	 * @param context Any additional structured context to attach. This is arbitrary key-value data
+	 * that may contain arbitrary values; how it is serialized is up to the logger in use.
 	 */
 	trace(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Trace, message, context);
@@ -163,8 +163,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `debug` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach. This data SHOULD be
-	 * JSON-serializable.
+	 * @param context Any additional structured context to attach. This is arbitrary key-value data
+	 * that may contain arbitrary values; how it is serialized is up to the logger in use.
 	 */
 	debug(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Debug, message, context);
@@ -173,8 +173,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `info` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach. This data SHOULD be
-	 * JSON-serializable.
+	 * @param context Any additional structured context to attach. This is arbitrary key-value data
+	 * that may contain arbitrary values; how it is serialized is up to the logger in use.
 	 */
 	info(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Info, message, context);
@@ -183,8 +183,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `warn` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach. This data SHOULD be
-	 * JSON-serializable.
+	 * @param context Any additional structured context to attach. This is arbitrary key-value data
+	 * that may contain arbitrary values; how it is serialized is up to the logger in use.
 	 */
 	warn(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Warn, message, context);
@@ -193,8 +193,8 @@ export abstract class Logger {
 	/**
 	 * Log a message at the `error` level.
 	 * @param message The message to log.
-	 * @param context Any additional structured context to attach. This data SHOULD be
-	 * JSON-serializable.
+	 * @param context Any additional structured context to attach. This is arbitrary key-value data
+	 * that may contain arbitrary values; how it is serialized is up to the logger in use.
 	 */
 	error(message: string, context?: Dictionary<unknown>): void {
 		this.#handle(LogLevel.Error, message, context);

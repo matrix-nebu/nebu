@@ -7,9 +7,23 @@ const formatter = new Intl.DateTimeFormat("en-US", {
 	hour: "2-digit",
 	minute: "2-digit",
 	second: "2-digit",
-	fractionalSecondDigits: 3,
 	hour12: false,
 });
+
+const colors: Record<LogLevel, InspectColor> = {
+	[LogLevel.Error]: "red",
+	[LogLevel.Warn]: "yellow",
+	[LogLevel.Info]: "blue",
+	[LogLevel.Debug]: "green",
+	[LogLevel.Trace]: "white",
+};
+const names: Record<LogLevel, string> = {
+	[LogLevel.Error]: "ERROR",
+	[LogLevel.Warn]: "WARN ",
+	[LogLevel.Info]: "INFO ",
+	[LogLevel.Debug]: "DEBUG",
+	[LogLevel.Trace]: "TRACE",
+};
 
 /**
  * A pretty console logger for Node.js environments. This logger uses ANSI escape codes to colorize
@@ -21,35 +35,17 @@ export class PrettyConsoleLogger extends Logger {
 
 		const mergedContext = { ...this.parentContexts(), ...context };
 		const path = this.loggerPath().join(":");
-
-		const colors: Record<LogLevel, InspectColor> = {
-			[LogLevel.Error]: "red",
-			[LogLevel.Warn]: "yellow",
-			[LogLevel.Info]: "blue",
-			[LogLevel.Debug]: "green",
-			[LogLevel.Trace]: "white",
-		};
-		const names: Record<LogLevel, string> = {
-			[LogLevel.Error]: "ERROR",
-			[LogLevel.Warn]: "WARN ",
-			[LogLevel.Info]: "INFO ",
-			[LogLevel.Debug]: "DEBUG",
-			[LogLevel.Trace]: "TRACE",
-		};
 		const levelColor = colors[level];
 		const levelName = names[level];
 
 		const ts = formatter.format(new Date());
 
-		const styledTimestamp = styleText(["gray"], ts);
-		const styledLevel = styleText([levelColor], levelName);
-		const styledPath = styleText(["cyan"], `[${path}]`);
-		const styledMessage = styleText(["white"], message);
-
-		if (Object.keys(mergedContext).length > 0) {
-			logMethod(styledTimestamp, styledLevel, styledPath, styledMessage, mergedContext);
-		} else {
-			logMethod(styledTimestamp, styledLevel, styledPath, styledMessage);
-		}
+		logMethod(
+			styleText(["gray"], ts),
+			styleText([levelColor], levelName),
+			styleText(["cyan"], `[${path}]`),
+			styleText(["white"], message),
+			...(Object.keys(mergedContext).length > 0 ? [mergedContext] : []),
+		);
 	}
 }
