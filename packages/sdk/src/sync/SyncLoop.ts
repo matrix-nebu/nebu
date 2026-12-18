@@ -6,16 +6,22 @@ export type Filter = routes.user.Filter;
 export interface SyncLoopSettings {
 	/** The REST client to use for sync requests. */
 	rest: REST;
+
 	/** The user ID to use for the sync requests. */
 	userId: string;
+
 	/** The timeout for each sync request. */
 	timeout?: number;
+
 	/** The next batch token to use for the first sync request. If not provided, the first sync request will be a full sync. */
 	nextBatch?: string;
+
 	/** The ID of the filter to use for the sync request. */
 	filterId?: string;
+
 	/** The presence state to set for the user. Changed with {@link SyncLoop.setPresence} */
 	setPresence?: PresenceState;
+
 	/** Whether or not to set `use_state_after`. Defaults to `true`. */
 	useStateAfter?: boolean;
 }

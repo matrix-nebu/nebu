@@ -16,6 +16,7 @@ export interface SyncAccountData {
 export interface SyncDeviceLists {
 	/** List of users who have updated their identity, or joined an e2ee room with us. */
 	changed: string[];
+
 	/** List of users who we no longer share e2ee rooms with. */
 	left: string[];
 }
@@ -24,10 +25,13 @@ export interface SyncDeviceLists {
 export interface SyncRooms {
 	/** The rooms that the user has been invited to, mapped as room ID to room information. */
 	invite: Record<string, SyncInviteRoom>;
+
 	/** The rooms that the user has joined, mapped as room ID to room information. */
 	join: Record<string, SyncJoinRoom>;
+
 	/** The rooms that the user has knocked upon, mapped as room ID to room information. */
 	knock: Record<string, SyncKnockRoom>;
+
 	/**
 	 * The rooms that the user has left or been banned from, mapped as room ID to room information.
 	 */
@@ -44,8 +48,10 @@ export interface SyncInviteRoom {
 export interface SyncSummary {
 	/** Users which can be used to generate a room name. */
 	"m.heroes"?: string[];
+
 	/** The number of users with `membership` of `invite`. */
 	"m.invited_member_count"?: number;
+
 	/** The number of users with `membership` of `join`, including the user themselves. */
 	"m.joined_member_count"?: number;
 }
@@ -54,6 +60,7 @@ export interface SyncSummary {
 export interface SyncTimeline extends ListOfEvents<events.ClientEventWithoutRoomId> {
 	/** True of the number of events returned was limited by the filter `limit`. */
 	limited?: boolean;
+
 	/** A token that can be applied to GET /messages to retrieve earlier events. */
 	prev_batch?: string;
 }
@@ -62,6 +69,7 @@ export interface SyncTimeline extends ListOfEvents<events.ClientEventWithoutRoom
 export interface SyncUnreadNotifications {
 	/** The number of unreads with the highlight flag set. */
 	highlight_count?: number;
+
 	/** The number of unreads. */
 	notification_count?: number;
 }
@@ -70,8 +78,10 @@ export interface SyncUnreadNotifications {
 export interface SyncJoinRoom {
 	/** The room's account data updates. */
 	account_data?: SyncAccountData;
+
 	/** New ephemeral events in the room (typing/read receipts). */
 	ephemeral?: ListOfEvents<events.EphemeralEvent>;
+
 	/**
 	 * Updates to the state, between `since` and the start of the timeline.
 	 * If `full_state` is true, this will be the full state of the room up to the start of the
@@ -80,6 +90,7 @@ export interface SyncJoinRoom {
 	 * Omitted if `use_state_after` is true.
 	 */
 	state?: ListOfEvents<events.ClientStateEventWithoutRoomId>;
+
 	/**
 	 * Updates to the state, between `since` and the **end** of the timeline.
 	 * If `full_state` is true, this will be the full state of the room up to the end of the
@@ -88,12 +99,16 @@ export interface SyncJoinRoom {
 	 * Required if `use_state_after` is true.
 	 */
 	state_after?: ListOfEvents<events.ClientStateEventWithoutRoomId>;
+
 	/** Information about the room clients may need to render it to users. */
 	summary?: SyncSummary;
+
 	/** The timeline of messages and other events in the room. */
 	timeline?: SyncTimeline;
+
 	/** Counts of unread notifications for this room. */
 	unread_notifications?: SyncUnreadNotifications;
+
 	/** If  unread_thread_notifications` was enabled on the filter, notification counts per-thread. */
 	unread_thread_notifications?: Record<string, SyncUnreadNotifications>;
 }
@@ -108,6 +123,7 @@ export interface SyncKnockRoom {
 export interface SyncLeaveRoom {
 	/** The room's account data updates. */
 	account_data?: SyncAccountData;
+
 	/**
 	 * Updates to the state, between `since` and the start of the timeline.
 	 * If `full_state` is true, this will be the full state of the room up to the start of the
@@ -116,6 +132,7 @@ export interface SyncLeaveRoom {
 	 * Omitted if `use_state_after` is true.
 	 */
 	state?: ListOfEvents<events.ClientStateEventWithoutRoomId>;
+
 	/**
 	 * Updates to the state, between `since` and the **end** of the timeline.
 	 * If `full_state` is true, this will be the full state of the room up to the end of the
@@ -124,6 +141,7 @@ export interface SyncLeaveRoom {
 	 * Required if `use_state_after` is true.
 	 */
 	state_after?: ListOfEvents<events.ClientStateEventWithoutRoomId>;
+
 	/** The timeline of messages and other events in the room, up until their leave/ban. */
 	timeline?: SyncTimeline;
 }
@@ -143,16 +161,22 @@ export const Sync = route("GET", "/_matrix/client/v3/sync")
 	.response<{
 		/** The global private data created by this user. */
 		account_data?: SyncAccountData;
+
 		/** Device list updates. */
 		device_lists?: SyncDeviceLists;
+
 		/** For each key algorithm, the number of unclaimed OTKs for this device. */
 		device_one_time_keys_count?: Record<string, number>;
+
 		/** The next batch token for the long-polling loop. */
 		next_batch: string;
+
 		/** Presence updates. */
 		presence?: ListOfEvents<events.PresenceEvent>;
+
 		/** Room updates. */
 		rooms?: SyncRooms;
+
 		/** Information on the send-to-device messages for the client device. */
 		to_device?: ListOfEvents<events.ToDeviceEvent>;
 	}>();

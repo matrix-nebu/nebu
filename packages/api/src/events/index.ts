@@ -31,14 +31,19 @@ export type EphemeralEvent = MessageLikeEvent;
 export interface UnsignedData<StateEventType extends StateEvent = never> {
 	/** The time in ms since the event was sent. */
 	age?: number;
+
 	/** The room membership of the requesting user at the time of the event. */
 	membership?: RoomMembershipState;
+
 	/** The `content` of the previous state event replaced by the event. */
 	prev_content?: StateEventType extends never ? undefined : StateEventType["content"];
+
 	/** The event that redacted this event, if any. */
 	redacted_because?: RedactionEvent;
+
 	/** The event ID of the state event this event replaced. */
 	replaces_state?: StateEventType extends never ? undefined : string;
+
 	/** The client supplied txn ID. */
 	transaction_id?: string;
 }
