@@ -17,12 +17,7 @@ describe("JSONLogger", () => {
 			expect.objectContaining({
 				level: LogLevel.Info,
 				message: "test message",
-				scopes: [
-					{
-						name: "nebu",
-						context: {},
-					},
-				],
+				path: ["nebu"],
 				context: { key: "value" },
 			}),
 		);
@@ -31,13 +26,7 @@ describe("JSONLogger", () => {
 			expect.objectContaining({
 				level: LogLevel.Info,
 				message: "child message",
-				scopes: [
-					{
-						name: "nebu",
-						context: {},
-					},
-					{ name: "child-scope", context: { childKey: "childValue" } },
-				],
+				path: ["nebu", "child-scope"],
 				context: { childKey: "childValue" },
 			}),
 		);

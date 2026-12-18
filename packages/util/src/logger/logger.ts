@@ -48,6 +48,24 @@ export interface Scope {
 	context: Dictionary<unknown>;
 }
 
+/** Values passed to a {@link Logger}'s `log` method. */
+export interface LogData {
+	/** The level of the log entry. */
+	level: LogLevel;
+
+	/** The message to log. */
+	message: string;
+
+	/** The names of all loggers in the hierarchy. */
+	path: string[];
+
+	/** The timestamp of the log entry. */
+	timestamp: Date;
+
+	/** Additional key-value pairs to include in the log entry. */
+	context: Dictionary<unknown>;
+}
+
 /**
  * The generic logger interface for Nebu's logging system.
  */
@@ -71,7 +89,7 @@ export abstract class Logger {
 	 * @param message The message to log.
 	 * @param context Any additional structured context to attach.
 	 */
-	protected abstract log(level: LogLevel, message: string, context?: Dictionary<unknown>): void;
+	protected abstract log(data: LogData): void;
 
 	/**
 	 * Create a child logger with the specified name and context.
@@ -147,7 +165,14 @@ export abstract class Logger {
 	/** Check if the logger should log a message at the specified level, and if so, execute it. */
 	#handle(level: LogLevel, message: string, context?: Dictionary<unknown>): void {
 		if (!this.#shouldLog(level)) return;
-		this.log(level, message, context);
+
+		this.log({
+			level,
+			message,
+			context: { ...this.parentContexts(), ...context },
+			path: this.loggerPath(),
+			timestamp: new Date(),
+		});
 	}
 
 	/**

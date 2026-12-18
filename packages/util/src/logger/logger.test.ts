@@ -1,16 +1,18 @@
 import { Dictionary } from "../types.js";
-import { Scope, Logger, LogLevel } from "./logger.js";
+import { Scope, Logger, LogLevel, LogData } from "./logger.js";
 import { describe, test, expect } from "vitest";
+
+const anyDate = expect.any(Date) as Date;
 
 /**
  * Mock logger implementation which stores all log calls in an array.
  * Also exposes protected methods of Logger for testing
  */
 class TestLogger extends Logger {
-	logs: Parameters<Logger["log"]>[] = [];
+	logs: LogData[] = [];
 
-	log(...args: Parameters<Logger["log"]>): void {
-		this.logs.push(args);
+	log(data: LogData): void {
+		this.logs.push(data);
 	}
 
 	parentScopes(): Scope[] {
@@ -36,11 +38,41 @@ describe("Logger", () => {
 		logger.error("error message", { error: true });
 
 		expect(logger.logs).toEqual([
-			[LogLevel.Trace, "trace message", { trace: true }],
-			[LogLevel.Debug, "debug message", { debug: true }],
-			[LogLevel.Info, "info message", { info: true }],
-			[LogLevel.Warn, "warn message", { warn: true }],
-			[LogLevel.Error, "error message", { error: true }],
+			{
+				level: LogLevel.Trace,
+				message: "trace message",
+				context: { trace: true },
+				path: ["nebu"],
+				timestamp: anyDate,
+			},
+			{
+				level: LogLevel.Debug,
+				message: "debug message",
+				context: { debug: true },
+				path: ["nebu"],
+				timestamp: anyDate,
+			},
+			{
+				level: LogLevel.Info,
+				message: "info message",
+				context: { info: true },
+				path: ["nebu"],
+				timestamp: anyDate,
+			},
+			{
+				level: LogLevel.Warn,
+				message: "warn message",
+				context: { warn: true },
+				path: ["nebu"],
+				timestamp: anyDate,
+			},
+			{
+				level: LogLevel.Error,
+				message: "error message",
+				context: { error: true },
+				path: ["nebu"],
+				timestamp: anyDate,
+			},
 		]);
 	});
 
@@ -53,8 +85,20 @@ describe("Logger", () => {
 		logger.error("error message");
 
 		expect(logger.logs).toEqual([
-			[LogLevel.Warn, "warn message", undefined],
-			[LogLevel.Error, "error message", undefined],
+			{
+				level: LogLevel.Warn,
+				message: "warn message",
+				context: {},
+				path: ["nebu"],
+				timestamp: anyDate,
+			},
+			{
+				level: LogLevel.Error,
+				message: "error message",
+				context: {},
+				path: ["nebu"],
+				timestamp: anyDate,
+			},
 		]);
 	});
 

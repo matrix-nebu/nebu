@@ -1,6 +1,5 @@
-import { Logger, LogLevel } from "./logger.js";
+import { Logger, LogLevel, type LogData } from "./logger.js";
 import { ConsoleLogger } from "./console.js";
-import type { Dictionary } from "../types.js";
 import { styleText, type InspectColor } from "node:util";
 
 const formatter = new Intl.DateTimeFormat("en-US", {
@@ -30,22 +29,16 @@ const names: Record<LogLevel, string> = {
  * log output and make it more readable.
  */
 export class PrettyConsoleLogger extends Logger {
-	log(level: LogLevel, message: string, context?: Dictionary<unknown>): void {
-		const logMethod = ConsoleLogger.methodFor(level);
-
-		const mergedContext = { ...this.parentContexts(), ...context };
-		const path = this.loggerPath().join(":");
+	log({ level, message, context, path, timestamp }: LogData): void {
 		const levelColor = colors[level];
 		const levelName = names[level];
 
-		const ts = formatter.format(new Date());
-
-		logMethod(
-			styleText(["gray"], ts),
+		ConsoleLogger.methodFor(level)(
+			styleText(["gray"], formatter.format(timestamp)),
 			styleText([levelColor], levelName),
-			styleText(["cyan"], `[${path}]`),
+			styleText(["cyan"], `[${path.join(":")}]`),
 			styleText(["white"], message),
-			...(Object.keys(mergedContext).length > 0 ? [mergedContext] : []),
+			...(Object.keys(context).length > 0 ? [context] : []),
 		);
 	}
 }

@@ -1,17 +1,8 @@
-import { Logger, LogLevel, type LoggerOptions, type Scope } from "./logger.js";
-import type { Dictionary } from "../types.js";
-
-export interface JSONLoggerPayload {
-	timestamp: string;
-	level: LogLevel;
-	message: string;
-	scopes: Scope[];
-	context: Dictionary<unknown> | undefined;
-}
+import { Logger, type LoggerOptions, type LogData } from "./logger.js";
 
 export interface JSONLoggerOptions extends LoggerOptions {
 	/** The function to call when a log is generated */
-	cb?: (payload: JSONLoggerPayload) => void;
+	cb?: (payload: LogData) => void;
 }
 
 /**
@@ -21,7 +12,7 @@ export interface JSONLoggerOptions extends LoggerOptions {
  * Useful for structured logging as desired.
  */
 export class JSONLogger extends Logger {
-	#cb: (payload: JSONLoggerPayload) => void;
+	#cb: (payload: LogData) => void;
 
 	constructor(options: JSONLoggerOptions) {
 		super(options);
@@ -32,14 +23,7 @@ export class JSONLogger extends Logger {
 			});
 	}
 
-	log(level: LogLevel, message: string, context?: Dictionary<unknown>): void {
-		const data = {
-			timestamp: new Date().toISOString(),
-			level,
-			message,
-			scopes: this.parentScopes(),
-			context,
-		};
+	log(data: LogData): void {
 		this.#cb(data);
 	}
 }
