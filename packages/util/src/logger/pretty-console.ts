@@ -4,6 +4,8 @@ import { styleText, type InspectColor } from "node:util";
 import { inspect } from "node:util";
 
 function formatValue(value: unknown): string {
+	if (typeof value === "string") return value;
+
 	return inspect(value, {
 		colors: false,
 		compact: true,
