@@ -1,0 +1,28 @@
+{
+	"name": "@matrix-nebu/util",
+	"version": "0.1.0",
+	"description": "Common utilities for the Nebu SDK",
+	"type": "module",
+	"files": [
+		"dist"
+	],
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"import": "./dist/index.js",
+			"types": "./dist/index.d.ts"
+		}
+	},
+	"scripts": {
+		"build": "tsc -b",
+		"prepack": "pnpm --workspace-root build",
+		"lint": "eslint src"
+	},
+	"license": "MIT",
+	"dependencies": {},
+	"devDependencies": {
+		"@matrix-nebu/tests": "workspace:^",
+		"@types/node": "^26.6.12"
+	}
+}

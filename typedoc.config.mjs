@@ -3,7 +3,7 @@ import { OptionDefaults } from "typedoc";
 /** @type {import("typedoc").TypeDocOptions} */
 const config = {
 	entryPointStrategy: "packages",
-	entryPoints: ["packages/sdk", "packages/api"],
+	entryPoints: ["packages/sdk", "packages/api", "packages/util"],
 
 	plugin: ["./typedoc/plugin.ts"],
 
